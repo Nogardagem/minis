@@ -16,6 +16,7 @@ let mousedown = false;
 let playingWord = '';
 let playedWords = [];
 let target = '';
+let gameOver = false;
 
 let words;
 
@@ -55,17 +56,19 @@ function setup() {
     document.addEventListener('keydown', (e) => {
         if (e.code.startsWith('Key')) {
             //console.log(e.code[3]);
+            if (gameOver) return;
             if (playingWord.length < width) {
                 playingWord += e.code[3];
             }
             
         }
         if (e.key === 'Backspace' || e.key === 'Delete') {
+            if (gameOver) return;
             playingWord = playingWord.slice(0, -1);
         }
         if (e.key === 'Enter' && playingWord.length == width && words.includes(playingWord)) {
-            playedWords.push(playingWord);
-            playingWord = '';
+            if (gameOver) return;
+            playWord();
         }
         display();
     });
@@ -94,6 +97,30 @@ function setup() {
     target = words[Math.floor(Math.random() * words.length)];
 }
 
+
+function playWord() {
+    if (gameOver || !(playingWord.length == width && words.includes(playingWord))) return;
+
+    playedWords.push(playingWord);
+
+    if (playingWord === target) win();
+    else if (playedWords.length == height) lose();
+
+    playingWord = '';
+    display();
+}
+
+function win() {
+    gameOver = true;
+    document.getElementById('info').innerHTML = '<h2>You win!</h2>';
+}
+
+function lose() {
+    gameOver = true;
+    document.getElementById('info').innerHTML = '<h2>You lose :(</h2>';
+}
+
+
 function display() {
     for (let w=0; w<playedWords.length; w++) {
         let cols = getColors(target, playedWords[w]);
@@ -103,6 +130,8 @@ function display() {
             tile.style.backgroundColor = cols[i];
         }
     }
+
+    if (playedWords.length >= height) return;
 
     for (let i=0; i<width; i++) {
         if (playingWord.length <= i) {
