@@ -92,6 +92,7 @@ class MineTile {
     constructor(elem) {
         this.mine = false;
         this.clear = false;
+        this.flag = false;
         this.num = 0;
         this.elem = elem;
     }

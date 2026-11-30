@@ -138,7 +138,7 @@ function submitWord() {
     });
 
     let word = selected.map(v => v.querySelector('p').innerText).join('');
-    if (words.includes(word)) {
+    if (word.length >= 4 && words.includes(word)) {
         if (!(played.includes(word)))  {
             played.push(word);
         }
