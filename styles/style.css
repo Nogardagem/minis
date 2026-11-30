@@ -49,5 +49,6 @@
 
 .tile.active {
     filter: drop-shadow(0.25em 0.25em 1px black);
+    transform: translateX(0.25em) translateY(0.25em);
     background-color: green;
 }
