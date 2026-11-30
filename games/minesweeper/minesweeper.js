@@ -15,6 +15,7 @@ let pressed = null;
 
 
 let grid = [];
+let mines = 20;
 
 
 function setup() {
@@ -33,6 +34,9 @@ function setup() {
         let x = i % width;
         let y = (i-x) / width;
         tile.id = `x${x}y${y}`;
+
+        tile.dataset.x = x;
+        tile.dataset.y = y;
 
         tile.classList.add(`x${x}y${y}`);
 
@@ -72,15 +76,32 @@ function setup() {
     for (let x=0; x<width; x++) {
         grid.push([]);
         for (let y=0; y<height; y++) {
-            grid[x].push(new MineTile(document.querySelector(`x${x}y${y}`)));
+            grid[x].push(new MineTile(document.querySelector(`.x${x}y${y}`)));
         }
     }
+
+    let mineTries = mines;
+    while (mineTries > 0) {
+        let x = Math.floor(Math.random() * width);
+        let y = Math.floor(Math.random() * height);
+
+        if (!grid[x][y].mine) {
+            grid[x][y].mine = true;
+            mineTries -= 1;
+        }
+    }
+
+
+    display();
 
 }
 
 function press(btn) {
     pressed = btn;
     btn.classList.add('active');
+
+    clear(Number(btn.dataset.x), Number(btn.dataset.y));
+    display();
 }
 
 function release() {
@@ -88,12 +109,79 @@ function release() {
     pressed = null;
 }
 
+
+function display() {
+    for (let x=0; x<width; x++) {
+        for (let y=0; y<height; y++) {
+            grid[x][y].display();
+        }
+    }
+}
+
+
+function clear(x, y) {
+    if (grid[x][y].clear) return;
+    grid[x][y].clear = true;
+
+    if (grid[x][y].num == 0) {
+        for (let x2 = x-1; x2 <= x+1; x2++) {
+            if (x2 < 0 || x2 >= width) continue;
+            for (let y2 = y-1; y2 <= y+1; y2++) {
+                if (y2 < 0 || y2 >= height) continue;
+                clear(x2, y2);
+            }
+        }
+    }
+}
+
+
+
 class MineTile {
     constructor(elem) {
         this.mine = false;
         this.clear = false;
         this.flag = false;
-        this.num = 0;
         this.elem = elem;
+    }
+
+    display() {
+
+        if (this.clear) {
+            this.elem.style.backgroundColor = 'lightgray';
+        }
+        else {
+            this.elem.style.backgroundColor = 'gray';
+        }
+
+        if (this.mine) {
+            this.elem.style.backgroundColor = 'red';
+        }
+        else {
+            if (this.num > 0) {
+                this.elem.innerHTML = `<p>${this.num}</p>`;
+            }
+            else {
+                this.elem.innerHTML = `<p></p>`;
+            }
+        }
+    }
+
+    get num() {
+        let sum = 0;
+
+        let x1 = Number(this.elem.dataset.x);
+        let y1 = Number(this.elem.dataset.y);
+
+        for (let x2 = x1-1; x2 <= x1+1; x2++) {
+            if (x2 < 0 || x2 >= width) continue;
+            for (let y2 = y1-1; y2 <= y1+1; y2++) {
+                if (y2 < 0 || y2 >= height) continue;
+                if (x2===x1 && y2===y1) continue;
+
+                if (grid[x2][y2].mine) sum += 1;
+            }
+        }
+
+        return sum;
     }
 }
