@@ -15,7 +15,11 @@ let pressed = null;
 
 
 let grid = [];
-let mines = 20;
+let mines = 35;
+
+
+let gameOver = false;
+let firstClear = true;
 
 
 function setup() {
@@ -39,14 +43,6 @@ function setup() {
         tile.dataset.y = y;
 
         tile.classList.add(`x${x}y${y}`);
-
-        for (let x2=x-1; x2<=x+1; x2++) {
-            for (let y2=y-1; y2<=y+1; y2++) {
-                if (!(x2 === x && y2 === y)) {
-                    tile.classList.add(`nearx${x2}y${y2}`);
-                }
-            }
-        }
 
         board.appendChild(tile);
     }
@@ -89,17 +85,6 @@ function setup() {
         }
     }
 
-    let mineTries = mines;
-    while (mineTries > 0) {
-        let x = Math.floor(Math.random() * width);
-        let y = Math.floor(Math.random() * height);
-
-        if (!grid[x][y].mine) {
-            grid[x][y].mine = true;
-            mineTries -= 1;
-        }
-    }
-
 
     display();
 
@@ -109,8 +94,34 @@ function press(btn) {
     pressed = btn;
     btn.classList.add('active');
 
+
+    if (firstClear) {
+        firstClear = false;
+        placeMines(Number(btn.dataset.x), Number(btn.dataset.y));
+    }
+
+
+    if (grid[btn.dataset.x][btn.dataset.y].mine) lose();
+
+
     clear(Number(btn.dataset.x), Number(btn.dataset.y));
     display();
+}
+
+function placeMines(zeroX, zeroY) {
+    let mineTries = mines;
+    while (mineTries > 0) {
+        let x = Math.floor(Math.random() * width);
+        let y = Math.floor(Math.random() * height);
+
+        //if near start, skip going here
+        if (Math.abs(x-zeroX)<=1 && Math.abs(y-zeroY)<=1) continue;
+
+        if (!grid[x][y].mine) {
+            grid[x][y].mine = true;
+            mineTries -= 1;
+        }
+    }
 }
 
 function flag(btn) {
@@ -124,6 +135,12 @@ function flag(btn) {
 function release() {
     if (pressed) pressed.classList.remove('active');
     pressed = null;
+}
+
+
+
+function lose() {
+    gameOver = true;
 }
 
 
