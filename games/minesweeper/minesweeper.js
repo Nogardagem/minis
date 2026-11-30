@@ -58,7 +58,16 @@ function setup() {
 
     document.querySelectorAll('.tile').forEach((btn) => {
         btn.addEventListener('pointerdown', (e) => {
-            press(btn);
+            if (e.button === 0) {
+                press(btn);
+            }
+            if (e.button === 2) {
+                flag(btn);
+            }
+        });
+
+        btn.addEventListener("contextmenu", (event) => {
+            event.preventDefault();
         });
 
         // btn.addEventListener('pointerenter', (e) => {
@@ -104,6 +113,14 @@ function press(btn) {
     display();
 }
 
+function flag(btn) {
+    pressed = btn;
+    btn.classList.add('active');
+
+    grid[btn.dataset.x][btn.dataset.y].toggleFlag();
+    display();
+}
+
 function release() {
     if (pressed) pressed.classList.remove('active');
     pressed = null;
@@ -120,7 +137,7 @@ function display() {
 
 
 function clear(x, y) {
-    if (grid[x][y].clear) return;
+    if (grid[x][y].clear || grid[x][y].flag) return;
     grid[x][y].clear = true;
 
     if (grid[x][y].num == 0) {
@@ -153,11 +170,16 @@ class MineTile {
             this.elem.style.backgroundColor = 'gray';
         }
 
-        if (this.mine) {
+        if (this.flag) {
+            this.elem.style.backgroundColor = 'blue';
+            this.elem.innerHTML = `<p>F</p>`;
+        }
+        else if (this.mine && this.clear) {
             this.elem.style.backgroundColor = 'red';
+            this.elem.innerHTML = `<p>M</p>`;
         }
         else {
-            if (this.num > 0) {
+            if (this.num > 0 && this.clear) {
                 this.elem.innerHTML = `<p>${this.num}</p>`;
             }
             else {
@@ -165,6 +187,12 @@ class MineTile {
             }
         }
     }
+
+
+    toggleFlag() {
+        this.flag = !this.flag;
+    }
+
 
     get num() {
         let sum = 0;
