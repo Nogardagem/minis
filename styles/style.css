@@ -2,7 +2,7 @@
     font-family: sans-serif;
 }
 
-#board {
+.board {
     display: grid;
     align-items: center;
     justify-items: center;
