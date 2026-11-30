@@ -72,8 +72,8 @@ function setup() {
 
     const board = document.querySelector('#board');
     
-    board.style.gridTemplateRows = `repeat(${width}, 1fr)`;
-    board.style.gridTemplateColumns = `repeat(${height}, 1fr)`;
+    board.style.gridTemplateRows = `repeat(${height}, 1fr)`;
+    board.style.gridTemplateColumns = `repeat(${width}, 1fr)`;
 
     for (let i = 0; i < width*height; i++) {
         let tile = document.createElement('div');
