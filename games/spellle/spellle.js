@@ -40,6 +40,7 @@ function setup() {
         let tile = document.createElement('div');
         tile.innerHTML = `<p> </p>`;
         tile.className = 'tile';
+        tile.style.fontWeight = 600;
         
 
         let x = i % width;
