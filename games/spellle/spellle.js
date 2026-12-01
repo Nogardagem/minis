@@ -6,8 +6,8 @@ window.onload = async (e) => {
     setup();
 };
 
-const width = 5;
-const height = 6;
+const width = 8;
+const height = 4;
 
 let mousedown = false;
 
