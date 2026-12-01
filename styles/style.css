@@ -62,7 +62,7 @@ body {
 
 
 .gamelist {
-    width: 100vw;
+    width: 100%;
     display:grid;
     grid-auto-rows: max-content;
     justify-self: center;
