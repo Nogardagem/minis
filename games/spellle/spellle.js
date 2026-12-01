@@ -2,12 +2,17 @@
 
 
 window.onload = async (e) => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get('l')) width = params.get('l');
+    if (params.get('g')) height = params.get('g');
+
     await getWords();
     setup();
 };
 
-const width = 8;
-const height = 4;
+let width = 5;
+let height = 6;
 
 let mousedown = false;
 
