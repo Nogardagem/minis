@@ -67,11 +67,13 @@ function setup() {
             if (gameOver) return;
             if (playingWord.length < width) {
                 playingWord += e.code[3];
+                board.querySelector(`.x${playingWord.length-1}y${playedWords.length}`).classList.add('press');
             }
             
         }
         if (e.key === 'Backspace' || e.key === 'Delete') {
             if (gameOver) return;
+            board.querySelector(`.x${playingWord.length-1}y${playedWords.length}`).classList.add('press');
             playingWord = playingWord.slice(0, -1);
         }
         if (e.key === 'Enter' && playingWord.length == width && words.includes(playingWord)) {
@@ -149,6 +151,10 @@ function playWord() {
     if (gameOver || !(playingWord.length == width && words.includes(playingWord))) return;
 
     playedWords.push(playingWord);
+
+    for (let i = 0; i < playingWord.length; i++) {
+        board.querySelector(`.x${i}y${playedWords.length-1}`).classList.add('press');
+    }
 
     if (playingWord === target) win();
     else if (playedWords.length == height) lose();
