@@ -207,6 +207,7 @@ class MineTile {
 
 
     toggleFlag() {
+        if (this.clear) return;
         this.flag = !this.flag;
     }
 
