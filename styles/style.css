@@ -40,6 +40,16 @@ body {
     
 }
 
+@keyframes press {
+  0%   {filter: drop-shadow(0.5em 0.5em 1px black); transform: none;}
+  50%  {filter: drop-shadow(0.25em 0.25em 1px black); transform: translateX(0.25em) translateY(0.25em);}
+  100% {filter: drop-shadow(0.5em 0.5em 1px black); transform: none;}
+}
+
+.press {
+    animation: 0.15s 1 forwards press;
+}
+
 .tile p {
     margin: 0;
 

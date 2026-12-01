@@ -31,6 +31,7 @@ async function getWords() {
 
 function setup() {
     const board = document.querySelector('#board');
+    buildHintboard();
     
     board.style.gridTemplateRows = `repeat(${height}, 1fr)`;
     board.style.gridTemplateColumns = `repeat(${width}, 1fr)`;
@@ -41,6 +42,7 @@ function setup() {
         tile.innerHTML = `<p> </p>`;
         tile.className = 'tile';
         tile.style.fontWeight = 600;
+        tile.style.backgroundColor = 'lightgray';
         
 
         let x = i % width;
@@ -48,6 +50,9 @@ function setup() {
         tile.id = `x${x}y${y}`;
 
         tile.classList.add(`x${x}y${y}`);
+
+
+        tile.addEventListener('animationend', e=>tile.classList.remove('press')); 
 
         board.appendChild(tile);
     }
@@ -57,6 +62,8 @@ function setup() {
     document.addEventListener('keydown', (e) => {
         if (e.code.startsWith('Key')) {
             //console.log(e.code[3]);
+            document.querySelector(`#hint_${e.code[3].toLowerCase()}`).classList.add('press');
+
             if (gameOver) return;
             if (playingWord.length < width) {
                 playingWord += e.code[3];
@@ -98,6 +105,45 @@ function setup() {
     target = words[Math.floor(Math.random() * words.length)];
 }
 
+const HINTLETTERS = "QWERTYUIOPASDFGHJKL  ZXCVBNM  ";
+function buildHintboard() {
+    const hintboard = document.querySelector('#hintboard');
+    hintboard.style.gridTemplateRows = `repeat(3, 1fr)`;
+    hintboard.style.gridTemplateColumns = `repeat(${HINTLETTERS.length / 3}, 1fr)`;
+    hintboard.style.aspectRatio = `${HINTLETTERS.length / 3} / 3`;
+
+    for (let i = 0; i < HINTLETTERS.length; i++) {
+        let tile = document.createElement('div');
+        tile.innerHTML = `<p>${HINTLETTERS[i]}</p>`;
+        tile.className = 'tile';
+        tile.style.fontWeight = 600;
+        tile.style.backgroundColor = 'lightgray';
+        
+        if (HINTLETTERS[i] !== ' ') {
+            tile.id = `hint_${HINTLETTERS[i].toLowerCase()}`;
+        }
+
+        tile.addEventListener('animationend', e=>tile.classList.remove('press')); 
+
+        hintboard.appendChild(tile);
+    }
+}
+
+function updateHintboard() {
+    const hintboard = document.querySelector('#hintboard');
+
+    let fullplayed = playedWords.join('');
+    for (let letter of 'QWERTYUIOPASDFGHJKLZXCVBNM') {
+        if (fullplayed.includes(letter) && !(target.includes(letter))) {
+            document.querySelector(`#hint_${letter.toLowerCase()}`).style.backgroundColor = 'gray';
+        }
+        else {
+            document.querySelector(`#hint_${letter.toLowerCase()}`).style.backgroundColor = 'lightgray';
+        }
+    }
+}
+
+
 
 function playWord() {
     if (gameOver || !(playingWord.length == width && words.includes(playingWord))) return;
@@ -118,7 +164,7 @@ function win() {
 
 function lose() {
     gameOver = true;
-    document.getElementById('info').innerHTML = '<h2>You lose :(</h2>';
+    document.getElementById('info').innerHTML = `<h2>You lose - the word was ${target}</h2>`;
 }
 
 
@@ -142,6 +188,8 @@ function display() {
             board.querySelector(`.x${i}y${playedWords.length}`).innerHTML = `<p>${playingWord[i]}</p>`;
         }
     }
+
+    updateHintboard();
 }
 
 function getColors(targetWord, testWord) {
@@ -152,7 +200,7 @@ function getColors(targetWord, testWord) {
         if (!counts[targetWord[l]]) counts[targetWord[l]] = 0;
         counts[targetWord[l]] += 1;
 
-        colors.push('lightgray');
+        colors.push('gray');
     }
 
     for (let l = 0; l < testWord.length; l++) {
