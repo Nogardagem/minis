@@ -73,18 +73,19 @@ body {
 
 .gamelist {
     width: 100%;
-    display:grid;
-    grid-auto-rows: max-content;
+    display:flex;
+    flex-direction: column;
     justify-self: center;
-    justify-items: center;
+    align-items: center;
     text-align: center;
+    gap: 2em;
 
     div {
         display: flex;
         align-items: center;
         justify-items: center;
         width: 25%;
-        aspect-ratio: 5 / 3;
+        aspect-ratio: 7 / 3;
 
         a {
             font-size: 2em;
