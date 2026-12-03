@@ -33,6 +33,7 @@ function setup() {
         let tile = document.createElement('div');
         tile.innerHTML = '<p>M</p>';
         tile.className = 'tile';
+        tile.style.fontWeight = 600;
         
 
         let x = i % width;
@@ -91,6 +92,8 @@ function setup() {
 }
 
 function press(btn) {
+    if (gameOver) return;
+
     pressed = btn;
     btn.classList.add('active');
 
@@ -141,6 +144,12 @@ function release() {
 
 function lose() {
     gameOver = true;
+    document.getElementById('info').innerHTML = 'You lose :(';
+}
+
+function win() {
+    gameOver = true;
+    document.getElementById('info').innerHTML = 'You win :D';
 }
 
 
@@ -153,7 +162,7 @@ function display() {
 }
 
 
-function clear(x, y) {
+function clear(x, y, r=false) {
     if (grid[x][y].clear || grid[x][y].flag) return;
     grid[x][y].clear = true;
 
@@ -162,10 +171,28 @@ function clear(x, y) {
             if (x2 < 0 || x2 >= width) continue;
             for (let y2 = y-1; y2 <= y+1; y2++) {
                 if (y2 < 0 || y2 >= height) continue;
-                clear(x2, y2);
+                clear(x2, y2, true);
             }
         }
     }
+
+    if (!r) {
+        if (haswon()) win();
+    }
+
+    if (grid[x][y].mine) lose();
+}
+
+
+function haswon() {
+    for (let x=0; x<width; x++) {
+        for (let y=0; y<height; y++) {
+            if (!grid[x][y].clear && !grid[x][y].mine) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 
