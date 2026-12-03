@@ -1,6 +1,4 @@
 
-
-
 window.onload = async (e) => {
     const params = new URLSearchParams(window.location.search);
 
@@ -9,14 +7,13 @@ window.onload = async (e) => {
 
     await getWords();
     setup();
+    newgame();
 };
 
 let width = 5;
 let height = 6;
 
-let mousedown = false;
-
-
+let mouseDown = false;
 
 let playingWord = '';
 let playedWords = [];
@@ -29,18 +26,46 @@ async function getWords() {
     let response = await fetch('../../dictionary.txt');
     let text = await response.text();
 
-    
     words = text.split('\n');
-    words = words.filter(w => w.length == width);
 }
 
 function setup() {
-    const board = document.querySelector('#board');
     buildHintboard();
+
+    document.addEventListener('keydown', keydownEvent);
+
+    document.addEventListener('pointerdown', (e) => {
+        mouseDown = true;
+    });
+
+    document.addEventListener('pointerup', (e) => {
+        mouseDown = false;
+        
+    });
+
+
+    document.querySelector('#newgame').addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        newgame();
+    });
+}
+
+function newgame() {
+    playingWord = '';
+    playedWords = [];
+    target = '';
+    gameOver = false;
+    mouseDown = false;
+    document.getElementById('info').innerHTML = '';
+
+    const board = document.querySelector('#board');
+    
     
     board.style.gridTemplateRows = `repeat(${height}, 1fr)`;
     board.style.gridTemplateColumns = `repeat(${width}, 1fr)`;
     board.style.aspectRatio = `${width} / ${height}`;
+
+    board.replaceChildren();
 
     for (let i = 0; i < width*height; i++) {
         let tile = document.createElement('div');
@@ -62,54 +87,8 @@ function setup() {
         board.appendChild(tile);
     }
 
-
-
-    document.addEventListener('keydown', (e) => {
-        if (e.code.startsWith('Key')) {
-            //console.log(e.code[3]);
-            document.querySelector(`#hint_${e.code[3].toLowerCase()}`).classList.add('press');
-
-            if (gameOver) return;
-            if (playingWord.length < width) {
-                playingWord += e.code[3];
-                board.querySelector(`.x${playingWord.length-1}y${playedWords.length}`).classList.add('press');
-            }
-            
-        }
-        if (e.key === 'Backspace' || e.key === 'Delete') {
-            if (gameOver) return;
-            board.querySelector(`.x${playingWord.length-1}y${playedWords.length}`).classList.add('press');
-            playingWord = playingWord.slice(0, -1);
-        }
-        if (e.key === 'Enter' && playingWord.length == width && words.includes(playingWord)) {
-            if (gameOver) return;
-            playWord();
-        }
-        display();
-    });
-
-
-    document.addEventListener('pointerdown', (e) => {
-        mouseDown = true;
-    });
-
-    document.querySelectorAll('.tile').forEach((btn) => {
-        btn.addEventListener('pointerdown', (e) => {
-            
-        });
-
-        btn.addEventListener('pointerenter', (e) => {
-            
-        });
-    });
-
-    document.addEventListener('pointerup', (e) => {
-        mouseDown = false;
-        
-    });
-
-
-    target = words[Math.floor(Math.random() * words.length)];
+    let usedWords = words.filter(w => w.length == width);
+    target = usedWords[Math.floor(Math.random() * usedWords.length)];
 }
 
 const HINTLETTERS = "QWERTYUIOPASDFGHJKL  ZXCVBNM  ";
@@ -137,8 +116,6 @@ function buildHintboard() {
 }
 
 function updateHintboard() {
-    const hintboard = document.querySelector('#hintboard');
-
     let fullplayed = playedWords.join('');
     for (let letter of 'QWERTYUIOPASDFGHJKLZXCVBNM') {
         if (fullplayed.includes(letter) && !(target.includes(letter))) {
@@ -151,6 +128,31 @@ function updateHintboard() {
 }
 
 
+function keydownEvent(e) {
+    if (e.code.startsWith('Key')) {
+        //console.log(e.code[3]);
+        document.querySelector(`#hint_${e.code[3].toLowerCase()}`).classList.add('press');
+
+        if (gameOver) return;
+        if (playingWord.length < width) {
+            playingWord += e.code[3];
+            document.querySelector(`#board .x${playingWord.length-1}y${playedWords.length}`).classList.add('press');
+        }
+        
+    }
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+        if (gameOver) return;
+        document.querySelector(`#board .x${playingWord.length-1}y${playedWords.length}`).classList.add('press');
+        playingWord = playingWord.slice(0, -1);
+    }
+    if (e.key === 'Enter' && playingWord.length == width && words.includes(playingWord)) {
+        if (gameOver) return;
+        playWord();
+    }
+    display();
+}
+
+
 
 function playWord() {
     if (gameOver || !(playingWord.length == width && words.includes(playingWord))) return;
@@ -158,7 +160,7 @@ function playWord() {
     playedWords.push(playingWord);
 
     for (let i = 0; i < playingWord.length; i++) {
-        board.querySelector(`.x${i}y${playedWords.length-1}`).classList.add('press');
+        document.querySelector(`#board .x${i}y${playedWords.length-1}`).classList.add('press');
     }
 
     if (playingWord === target) win();
@@ -183,7 +185,7 @@ function display() {
     for (let w=0; w<playedWords.length; w++) {
         let cols = getColors(target, playedWords[w]);
         for (let i=0; i<width; i++) {
-            let tile = board.querySelector(`.x${i}y${w}`);
+            let tile = document.querySelector(`#board .x${i}y${w}`);
             tile.innerHTML = `<p>${playedWords[w][i]}</p>`;
             tile.style.backgroundColor = cols[i];
         }
@@ -193,10 +195,10 @@ function display() {
 
     for (let i=0; i<width; i++) {
         if (playingWord.length <= i) {
-            board.querySelector(`.x${i}y${playedWords.length}`).innerHTML = `<p></p>`;
+            document.querySelector(`#board .x${i}y${playedWords.length}`).innerHTML = `<p></p>`;
         }
         else {
-            board.querySelector(`.x${i}y${playedWords.length}`).innerHTML = `<p>${playingWord[i]}</p>`;
+            document.querySelector(`#board .x${i}y${playedWords.length}`).innerHTML = `<p>${playingWord[i]}</p>`;
         }
     }
 

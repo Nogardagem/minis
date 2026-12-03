@@ -71,6 +71,26 @@ body {
 }
 
 
+button {
+    color: black;
+
+    -webkit-user-select: none;
+    user-select: none;
+
+    border: none;
+    border-radius: min(2em,20%);
+    filter: drop-shadow(0.5em 0.5em 1px black);
+
+    background-color: gray;
+}
+
+button:active {
+    filter: drop-shadow(0.25em 0.25em 1px black);
+    transform: translateX(0.25em) translateY(0.25em);
+    background-color: green;
+}
+
+
 .gamelist {
     width: 100%;
     display:flex;
