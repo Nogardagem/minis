@@ -128,6 +128,7 @@ function placeMines(zeroX, zeroY) {
 }
 
 function flag(btn) {
+    if (gameOver) return;
     pressed = btn;
     btn.classList.add('active');
 
