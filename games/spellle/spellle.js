@@ -14,6 +14,7 @@ let width = 5;
 let height = 6;
 
 let mouseDown = false;
+let pressedHint = null;
 
 let playingWord = '';
 let playedWords = [];
@@ -38,9 +39,15 @@ function setup() {
         mouseDown = true;
     });
 
+    document.querySelectorAll('.hint').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+            hintpress(btn);
+        });
+    });
+
     document.addEventListener('pointerup', (e) => {
         mouseDown = false;
-        
+        hintrelease();
     });
 
 
@@ -49,6 +56,27 @@ function setup() {
         newgame();
     });
 }
+
+function hintpress(btn) {
+    pressedHint = btn;
+    pressedHint.classList.add('press');
+
+    if (gameOver) return;
+    if (playingWord.length < width && btn.dataset.letter !== ' ') {
+        playingWord += btn.dataset.letter;
+        board.querySelector(`.x${playingWord.length-1}y${playedWords.length}`).classList.add('press');
+    }
+    display();
+}
+
+function hintrelease() {
+    if (pressedHint) {
+        pressedHint.classList.remove('press');
+        pressedHint = null;
+    }
+}
+
+
 
 function newgame() {
     playingWord = '';
@@ -102,8 +130,11 @@ function buildHintboard() {
         let tile = document.createElement('div');
         tile.innerHTML = `<p>${HINTLETTERS[i]}</p>`;
         tile.className = 'tile';
+        tile.classList.add('hint');
         tile.style.fontWeight = 600;
         tile.style.backgroundColor = 'lightgray';
+
+        tile.dataset.letter = HINTLETTERS[i];
         
         if (HINTLETTERS[i] !== ' ') {
             tile.id = `hint_${HINTLETTERS[i].toLowerCase()}`;

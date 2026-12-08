@@ -10,7 +10,7 @@ const width = 'pneumonoultramicroscopicsilicovolcanoconiosis'.length;
 const height = 1;
 
 let mousedown = false;
-
+let pressedHint = null;
 
 
 let playingWord = '';
@@ -83,20 +83,35 @@ function setup() {
         mouseDown = true;
     });
 
-    document.querySelectorAll('.tile').forEach((btn) => {
+    document.querySelectorAll('.hint').forEach((btn) => {
         btn.addEventListener('pointerdown', (e) => {
-            
-        });
-
-        btn.addEventListener('pointerenter', (e) => {
-            
+            press(btn);
         });
     });
 
     document.addEventListener('pointerup', (e) => {
         mouseDown = false;
-        
+        release();
     });
+}
+
+function press(btn) {
+    pressedHint = btn;
+    pressedHint.classList.add('press');
+
+    if (gameOver) return;
+    if (playingWord.length < width && btn.dataset.letter !== ' ') {
+        playingWord += btn.dataset.letter;
+        board.querySelector(`.x${playingWord.length-1}y${playedWords.length}`).classList.add('press');
+    }
+    display();
+}
+
+function release() {
+    if (pressedHint) {
+        pressedHint.classList.remove('press');
+        pressedHint = null;
+    }
 }
 
 const HINTLETTERS = "QWERTYUIOPASDFGHJKL  ZXCVBNM  ";
@@ -110,8 +125,11 @@ function buildHintboard() {
         let tile = document.createElement('div');
         tile.innerHTML = `<p>${HINTLETTERS[i]}</p>`;
         tile.className = 'tile';
+        tile.classList.add('hint');
         tile.style.fontWeight = 600;
         tile.style.backgroundColor = 'lightgray';
+
+        tile.dataset.letter = HINTLETTERS[i];
         
         if (HINTLETTERS[i] !== ' ') {
             tile.id = `hint_${HINTLETTERS[i].toLowerCase()}`;
