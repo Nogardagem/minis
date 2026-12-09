@@ -78,6 +78,14 @@ function setup() {
     });
 
 
+    generate();
+
+    display();
+
+}
+
+
+function generate() {
     grid = [];
     for (let x=0; x<width; x++) {
         grid.push([]);
@@ -85,11 +93,16 @@ function setup() {
             grid[x].push(new MineTile(document.querySelector(`.x${x}y${y}`)));
         }
     }
-
-
-    display();
-
 }
+
+function NewGame() {
+    gameOver = false;
+    firstClear = true;
+    document.querySelector('#info').innerText = '';
+    generate();
+    display();
+}
+
 
 function press(btn) {
     if (gameOver) return;
@@ -145,12 +158,12 @@ function release() {
 
 function lose() {
     gameOver = true;
-    document.getElementById('info').innerHTML = 'You lose :(';
+    document.getElementById('info').innerText = 'You lose :(';
 }
 
 function win() {
     gameOver = true;
-    document.getElementById('info').innerHTML = 'You win :D';
+    document.getElementById('info').innerText = 'You win :D';
 }
 
 

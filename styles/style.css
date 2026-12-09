@@ -90,6 +90,10 @@ button:active {
     background-color: green;
 }
 
+a:active {
+    color: darkblue;
+}
+
 
 .gamelist {
     width: 100%;
@@ -117,4 +121,12 @@ button:active {
             height: fit-content;
         }
     }
+}
+
+.gamecontainer {
+    width:100%;
+    display: grid;
+    grid-template-rows: 1fr 9fr;
+    grid-template-columns: 1fr 4fr 1fr;
+    justify-items: center;
 }

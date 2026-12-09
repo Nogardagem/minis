@@ -11,39 +11,36 @@
 </head>
 
 <body style="margin:0;">
-	<div style="width:100%; height:100vh; display: grid; grid-template-rows: 1fr 9fr; justify-items: center;">
-
+	<div id="main" class="gamecontainer">
+		<div class="tile" width="20%" height="20%" style="place-self: center;"><p style="font-size: 1.5em;"><a href="/">Home</a></p></div>
 		<header>
 			<h1>Tents and Trees</h1>
 		</header>
+		<div></div>
 
 		
-		<div id="main" style="width:100%; display: grid; grid-template-columns: 1fr 4fr 1fr; justify-items: center;">
-			<div style="padding: 1em;">
-				<h2>Instructions</h2>
-				<p>
-					Use left-click to place a single tent by each tree.
-					Use right-click to mark space as empty.
-					Numbers say tents per row/column.
-					No two tents are adjacent even diagonally.
-				</p>
-			</div>
-			
-			<div id="boardbox" class="board" style="display: grid; grid-template-columns: 1fr 4fr; justify-items: center;">
-				<div></div>
-				<div id="boardtop" style="width:100%; height:100%; display:grid; place-items: center;">top</div>
-				<div id="boardleft" style="width:100%; height:100%; display:grid; place-items: center;">left</div>
-				<div id="board" class="board" style="width:100%; height:100%;">
+		<div style="padding: 1em;">
+			<h2>Instructions</h2>
+			<p>
+				Use left-click to place a single tent by each tree.
+				Use right-click to mark space as empty.
+				Numbers say tents per row/column.
+				No two tents are adjacent even diagonally.
+			</p>
+		</div>
+		
+		<div id="boardbox" class="board" style="display: grid; grid-template-columns: 1fr 4fr; justify-items: center;">
+			<div></div>
+			<div id="boardtop" style="width:100%; height:100%; display:grid; place-items: center;">top</div>
+			<div id="boardleft" style="width:100%; height:100%; display:grid; place-items: center;">left</div>
+			<div id="board" class="board" style="width:100%; height:100%;">
 
-				</div>
-			</div>
-			<div id="info">
-				
 			</div>
 		</div>
-
+		<div id="info">
+			
+		</div>
 	</div>
-	
 	
 
 

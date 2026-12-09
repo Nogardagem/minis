@@ -65,6 +65,10 @@ function setup() {
         mouseBtn = e.button;
     });
 
+    document.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+    });
+
     document.querySelectorAll('.tile').forEach((btn) => {
         btn.addEventListener('pointerdown', (e) => {
             click(btn, e.button);
@@ -158,9 +162,8 @@ function click(btn, mouseIdx) {
     const tile = grid[btn.dataset.x][btn.dataset.y];
     if (tile.tree) return;
 
-    if (mouseIdx === 0) {
+    if (mouseIdx === 0 && !tile.grass) {
         //left button
-        tile.grass = false;
         if (!mouseAction) {
             tile.tent = !tile.tent;
             if (tile.tent) mouseAction = 'set';
@@ -170,9 +173,8 @@ function click(btn, mouseIdx) {
             tile.tent = mouseAction==='set';
         }
     }
-    else if (mouseIdx === 2) {
+    else if (mouseIdx === 2 && !tile.tent) {
         //right button
-        tile.tent = false;
         if (!mouseAction) {
             tile.grass = !tile.grass;
             if (tile.grass) mouseAction = 'set';
