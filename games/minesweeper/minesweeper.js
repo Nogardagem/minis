@@ -95,7 +95,7 @@ function generate() {
     }
 }
 
-function NewGame() {
+function newGame() {
     gameOver = false;
     firstClear = true;
     document.querySelector('#info').innerText = '';
